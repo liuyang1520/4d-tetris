@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070916">
+  <title>Hyperfall • 4D block puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <canvas id="space" aria-hidden="true"></canvas>
+  <header>
+    <div class="brand">
+      <img src="mark.svg" alt="">
+      <h1 aria-label="Hyperfall">
+        <svg viewBox="0 0 214 24" aria-hidden="true">
+          <g transform="translate(5 1) skewX(-12)" fill="currentColor" fill-rule="evenodd">
+            <path d="M0 0H5V8H16V0H21V22H16V13H5V22H0Z M24 0H30L36 9L42 0H48L38.5 14V22H33.5V14Z M51 0H69L72 3V12L69 15H56V22H51Z M56 4.5V10.5H66L67 9.5V5.5L66 4.5Z M76 0H96V4.5H81V8.7H94V13H81V17.5H96V22H76Z M100 0H118L121 3V11L118 14H116L122 22H116L110 14H105V22H100Z M105 4.5V9.5H115L116 8.5V5.5L115 4.5Z"/>
+            <path fill="#b098ff" d="M126 0H145V4.5H131V9H142V13.5H131V22H126Z M143 22L153 0H160L170 22H164.5L162.5 17H150.5L148.5 22Z M152.5 12.5H160.5L156.5 3.8Z M173 0H178V17.5H191V22H173Z M194 0H199V17.5H212V22H194Z"/>
+          </g>
+        </svg>
+      </h1>
+      <span class="badge">4D</span>
+    </div>
+    <nav aria-label="Game options">
+      <button id="help" aria-label="How to play" title="How to play (H)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M9.4 9a2.7 2.7 0 1 1 4.2 2.3c-1 .7-1.6 1-1.6 2.4M12 17v-.2"/></svg><span>How to play</span></button>
+      <i></i>
+      <button id="maps" aria-label="Show overhead grids" title="Show overhead grids (V)" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M9 4v16M15 4v16M4 9h16M4 15h16"/></svg></button>
+      <button id="sound" aria-label="Mute sound" title="Mute sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="waves" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path class="muted" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+      <button id="restart" aria-label="Restart game" title="Restart game"><svg viewBox="0 0 24 24"><path d="M4.5 9a8 8 0 1 1 .3 6M4 3.5V9h5.5"/></svg></button>
+      <button id="pause" aria-label="Pause game" title="Pause game (P)"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <section id="stats" aria-label="Game statistics">
+      <div><span>Score</span><strong id="score">000000</strong></div>
+      <div><span><svg viewBox="0 0 24 24" class="trophy"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2v2q0 5 5 5M18 5h4v2q0 5-5 5M12 15v5M8 21h8"/></svg>Best</span><strong id="best">000000</strong></div>
+      <div><span>Level</span><div class="level"><strong id="level">01</strong><div id="meter"></div></div></div>
+      <div><span>Lines</span><strong id="lines">00</strong></div>
+      <div class="next"><span>Next</span><canvas id="next" aria-label="Upcoming piece"></canvas></div>
+    </section>
+    <section id="lesson" aria-label="Guided practice" hidden>
+      <div aria-live="polite" aria-atomic="true">
+        <span id="progress"></span>
+        <h2 id="task"></h2>
+        <p id="hint"></p>
+      </div>
+      <button id="leave">Exit practice</button>
+    </section>
+    <section id="arena" aria-label="Play area">
+      <canvas id="world" aria-label="Three slices of the four-dimensional well. Use arrow keys to move, Q and E to shift between slices, or open How to play for all controls."></canvas>
+      <div id="slices">
+        <button aria-label="Shift to W minus one"><b></b>W −1</button>
+        <button aria-label="Shift to W zero"><b></b>W 0</button>
+        <button aria-label="Shift to W plus one"><b></b>W +1</button>
+      </div>
+      <output id="notice" aria-live="polite"></output>
+    </section>
+    <section id="controls" aria-label="Play controls"></section>
+  </main>
+  <dialog id="dialog" aria-labelledby="heading">
+    <div class="sheet">
+      <img src="mark.svg" alt="">
+      <h2 id="heading"></h2>
+      <div id="message"></div>
+      <section id="guide" aria-label="Rules and controls" tabindex="0" hidden>
+        <p class="goal"><b>Keep the center open.</b> Every piece enters the middle well. Clear lines to make space. If the next piece can’t fit at the top of the middle well, the run ends, even if the sides are empty.</p>
+        <p><b>New here?</b> Choose Guided practice below to try two pieces without a timer. Your current board and score stay safe.</p>
+        <h3>Two ways to clear a line</h3>
+        <p>Colors can mix. All cubes in a line must be at the same height.</p>
+        <div class="examples">
+          <div>
+            <div class="row-example" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <b>Five in one well</b>
+            Fill a row across or from front to back. The gold cubes finish this row.
+          </div>
+          <div>
+            <div class="w-example" aria-hidden="true"><i></i><i></i><i></i></div>
+            <b>Three across W</b>
+            Fill the same spot in all three wells. The outlines mark matching positions.
+          </div>
+        </div>
+        <h3>Placing a piece</h3>
+        <p>The three wells are slices of one board. W is the direction between them. The solid piece falls, and its translucent outline shows where it will land. Your first action starts gravity.</p>
+        <dl>
+          <dt>← → &nbsp; ↑ ↓</dt><dd>Move left or right, toward the back or toward the front. Down moves toward you.</dd>
+          <dt>Q &nbsp; E</dt><dd>Shift one well left or right. You can also tap a W label.</dd>
+          <dt>X &nbsp; Y &nbsp; Z</dt><dd>Turn 90° around an axis. X tips front to back, Y spins on the floor plane, and Z tips sideways.</dd>
+          <dt>R</dt><dd>Turn a piece into the fourth dimension. Its width along X now extends across wells. Dashed links connect the parts. They stop together when any part lands.</dd>
+          <dt>Shift</dt><dd>Hold to fall faster while you steer.</dd>
+          <dt>Space</dt><dd>Hard drop locks the piece immediately at the outline. Check the landing first.</dd>
+          <dt>V</dt><dd>Show top views. Numbers are column heights. White outlines mark the landing footprint. On phones the grids stay visible.</dd>
+          <dt>P / Esc</dt><dd>Pause or resume. Press H for this guide and M for sound.</dd>
+        </dl>
+        <h3>What to try first</h3>
+        <p>Start with Space to clear two W lines. Send the gold piece left with Q. Move right once, then toward the back twice. Drop it into the gap to finish a five-cube row.</p>
+        <p>Watch the next piece. If your stack is high, move into a side well early while there’s room to slide past it. A blocked turn or move leaves the piece in place.</p>
+        <h3>Scoring and speed</h3>
+        <p>Earn 10 points per piece, 1 per soft-drop step and 2 per hard-drop step. A five-cube line earns 100 points and a W line earns 150. Multiply line points by your level.</p>
+        <p>After a clear, loose cubes fall. Each new wave of clears scores more, with double points for the second wave, triple for the third, and so on. Every eight lines raise your level and speed up gravity.</p>
+        <p id="legacy" hidden></p>
+      </section>
+      <button id="guideLink" hidden>How to play</button>
+      <div class="actions"><button id="cancel"></button><button id="accept"></button></div>
+    </div>
+  </dialog>
+</body>
+</html>
